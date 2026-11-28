@@ -11,13 +11,13 @@ function Profile() {
     bio: "",
   };
 
-  const [user, setUser] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("unitrade_user")) || emptyUser;
-    } catch {
-      return emptyUser;
-    }
-  });
+ const [user, setUser] = useState({
+  name: "",
+  email: "",
+  phone: "",
+  university: "",
+  bio: "",
+});
 
   const [products, setProducts] = useState(() => {
     try {
@@ -38,9 +38,9 @@ function Profile() {
     description: "",
   });
 
-  useEffect(() => {
-    localStorage.setItem("unitrade_user", JSON.stringify(user));
-  }, [user]);
+  // useEffect(() => {
+  //   localStorage.setItem("unitrade_user", JSON.stringify(user));
+  // }, [user]);
 
   useEffect(() => {
     localStorage.setItem("unitrade_products", JSON.stringify(products));
