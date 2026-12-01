@@ -1,5 +1,6 @@
 
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 import "./Profile.css";
 
 function Profile() {
@@ -11,13 +12,13 @@ function Profile() {
     bio: "",
   };
 
- const [user, setUser] = useState({
-  name: "",
-  email: "",
-  phone: "",
-  university: "",
-  bio: "",
-});
+  const [user, setUser] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    university: "",
+    bio: "",
+  });
 
   const [products, setProducts] = useState(() => {
     try {
@@ -30,14 +31,14 @@ function Profile() {
   const [showProfileForm, setShowProfileForm] = useState(false);
   const [showProductForm, setShowProductForm] = useState(false);
   const [activeTab, setActiveTab] = useState("Profile");
-
+  const [editingProductId, setEditingProductId] = useState(null);
   const [productForm, setProductForm] = useState({
     name: "",
     category: "",
     price: "",
     description: "",
   });
-
+  const navigate = useNavigate();
   // useEffect(() => {
   //   localStorage.setItem("unitrade_user", JSON.stringify(user));
   // }, [user]);
@@ -87,6 +88,40 @@ function Profile() {
 
   function deleteProduct(id) {
     setProducts((prev) => prev.filter((product) => product.id !== id));
+
+  }
+  ///////////////////////////////////////////////
+  function editProduct(product) {
+    setProductForm({
+      name: product.name,
+      category: product.category,
+      price: product.price,
+      description: product.description,
+    });
+
+    setEditingProductId(product.id);
+    setShowProductForm(true);
+  }
+  function updateProduct(e) {
+    e.preventDefault();
+
+    setProducts((prev) =>
+      prev.map((product) =>
+        product.id === editingProductId
+          ? { ...product, ...productForm }
+          : product
+      )
+    );
+
+    setProductForm({
+      name: "",
+      category: "",
+      price: "",
+      description: "",
+    });
+
+    setEditingProductId(null);
+    setShowProductForm(false);
   }
 
   return (
@@ -99,9 +134,8 @@ function Profile() {
             <button
               key={tab}
               type="button"
-              className={`up-nav-button ${
-                activeTab === tab ? "active" : ""
-              }`}
+              className={`up-nav-button ${activeTab === tab ? "active" : ""
+                }`}
               onClick={() => setActiveTab(tab)}
             >
               {tab}
@@ -191,6 +225,20 @@ function Profile() {
                       onClick={() => deleteProduct(product.id)}
                     >
                       Delete
+                    </button>
+                    <button
+                      type="button"
+                      className="up-primary-button"
+                      onClick={() => editProduct(product)}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-primary me-2"
+                      onClick={() => navigate(`/product/${product.id}`)}
+                    >
+                      View Details
                     </button>
                   </div>
                 ))}
@@ -309,9 +357,10 @@ function Profile() {
               ×
             </button>
 
-            <h2>Add New Product</h2>
-
-            <form onSubmit={addProduct}>
+            {/*<h2>Add New Product</h2>
+            <form onSubmit={addProduct}>*/}
+            <h2>{editingProductId ? "Edit Product" : "Add New Product"}</h2>
+            <form onSubmit={editingProductId ? updateProduct : addProduct}>
               <label>Product Name</label>
               <input
                 type="text"
@@ -353,7 +402,7 @@ function Profile() {
               />
 
               <button type="submit" className="up-primary-button up-save-button">
-                Add Product
+                {editingProductId ? "Update Product" : "Add Product"}
               </button>
             </form>
           </div>
@@ -361,6 +410,10 @@ function Profile() {
       )}
     </div>
   );
+
+
+
+
 }
 
 export default Profile;
