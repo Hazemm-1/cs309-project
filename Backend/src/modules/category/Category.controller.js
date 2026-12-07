@@ -6,9 +6,6 @@ import {
 
 import * as categoryService from "./category.service.js";
 
-// ============================================
-// Build Uploaded Image URL
-// ============================================
 
 const getUploadedImageUrl = (req) => {
   if (!req.file) return undefined;
@@ -23,17 +20,15 @@ const getUploadedImageUrl = (req) => {
   )}`;
 };
 
-// ============================================
-// Create Category
-// ============================================
+
 
 export const createCategory = asyncHandler(
   async (req, res) => {
-    const { name, description } = req.body;
+    const body = req.body ?? {};
+    const { name, description } = body;
 
-    // Uploaded file takes priority over an old URL.
     const image =
-      getUploadedImageUrl(req) ?? req.body.image;
+      getUploadedImageUrl(req) ?? body.image;
 
     const category = await categoryService.createCategory({
       name,
@@ -50,9 +45,7 @@ export const createCategory = asyncHandler(
   }
 );
 
-// ============================================
-// Get All Categories
-// ============================================
+
 
 export const getAllCategories = asyncHandler(
   async (_req, res) => {
@@ -68,9 +61,7 @@ export const getAllCategories = asyncHandler(
   }
 );
 
-// ============================================
-// Get Category By ID
-// ============================================
+
 
 export const getCategoryById = asyncHandler(
   async (req, res) => {
@@ -90,9 +81,7 @@ export const getCategoryById = asyncHandler(
   }
 );
 
-// ============================================
-// Update Category
-// ============================================
+
 
 export const updateCategory = asyncHandler(
   async (req, res) => {
@@ -121,9 +110,7 @@ export const updateCategory = asyncHandler(
   }
 );
 
-// ============================================
-// Delete Category (Soft Delete)
-// ============================================
+
 
 export const deleteCategory = asyncHandler(
   async (req, res) => {

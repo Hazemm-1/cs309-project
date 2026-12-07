@@ -25,16 +25,8 @@ router.post(
   listingImagesUpload,
   listingController.uploadListingImages
 );
-// Upload Listing Images
-router.post(
-  "/images",
-  protect,
-  authorization("student"),
-  listingImagesUpload,
-  listingController.uploadListingImages
-);
 
-// Create Listing
+
 router.post(
   "/",
   protect,
@@ -42,21 +34,21 @@ router.post(
   listingController.createListing
 );
 
-// Get All Listings
+
 router.get(
   "/",
   protect,
   listingController.getAllListings
 );
 
-// Get Listing By ID
+
 router.get(
   "/:listingId",
   protect,
   listingController.getListingById
 );
 
-// Update Listing
+
 router.patch(
   "/:listingId",
   protect,
@@ -64,7 +56,7 @@ router.patch(
   listingController.updateListing
 );
 
-// Delete Listing
+
 router.delete(
   "/:listingId",
   protect,

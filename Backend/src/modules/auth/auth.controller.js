@@ -39,7 +39,7 @@ export const signup = asyncHandler(async (req, res, next) => {
 // 2. Login
 export const login = asyncHandler(async (req, res, next) => {
 
-  const { email, password } = req.body;
+  const { email, password } = req.body ?? {};
 
   const tokens = await authService.login({
     email,

@@ -56,12 +56,27 @@ Use Node.js `22.22.0` or newer for the installed `react-router` dependency's dec
 
 ## 4. Backend Constraints to Keep in Mind
 
-- The Backend has no image-file upload endpoint. Listing creation expects an `images` array containing 1–5 HTTP/HTTPS URLs. The form therefore accepts image URLs, not local file uploads.
+- Listing images can be uploaded with `POST /api/v1/listings/images`. The endpoint requires `Authorization: Bearer <access_token>` for a user with the `student` role. Send files as `multipart/form-data`, using the field name `images`; up to 5 files are accepted, each up to 5 MiB. Allowed MIME types and matching extensions are JPG/JPEG (`image/jpeg`), PNG (`image/png`), and WEBP (`image/webp`).
+
+  Example successful response (`201 Created`):
+
+  ```json
+  {
+    "message": "Images uploaded successfully",
+    "data": {
+      "images": [
+        "http://localhost:5000/uploads/listings/123e4567-e89b-12d3-a456-426614174000.jpg"
+      ]
+    }
+  }
+  ```
+
+  The returned `data.images` URLs can be sent in the listing's `images` array when creating or updating a listing.
 - Categories must already exist and be active. The category creation endpoint is restricted to users with the `moderator` role; newly registered users default to `student`.
 - Cart entries are unique per user/listing. The Backend does not support quantity updates or checkout/payment.
 - Favorites, orders, seller messaging/contact, and checkout endpoints are not present in the supplied Backend, so the frontend does not simulate them as completed features.
 - Listing and review endpoints require authentication. The category read endpoints are public.
-- “My Listings” is derived by filtering the authenticated user's active listings from the existing `GET /listings` response; there is no dedicated “my listings” endpoint.
+- “My Listings” uses `GET /listings?mine=true`. The Backend filters active listings to the authenticated user's own listings; there is no separate “my listings” endpoint.
 
 ## 5. API Base Paths Used
 
@@ -74,6 +89,7 @@ Use Node.js `22.22.0` or newer for the installed `react-router` dependency's dec
 | Update profile | PATCH | `/users/profile` |
 | List categories | GET | `/categories` |
 | List listings | GET | `/listings` |
+| Upload listing images | POST | `/listings/images` |
 | Get listing | GET | `/listings/:listingId` |
 | Create listing | POST | `/listings` |
 | Update listing | PATCH | `/listings/:listingId` |

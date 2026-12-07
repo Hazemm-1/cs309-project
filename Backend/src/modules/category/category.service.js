@@ -9,6 +9,10 @@ export const createCategory = async ({
   image
 }) => {
 
+  if (typeof name !== "string" || !name.trim()) {
+    throw new Error("Category name is required", { cause: 400 });
+  }
+
   const normalizedName = name.trim().toLowerCase();
 
   const checkCategoryExist = await dbService.findOne({

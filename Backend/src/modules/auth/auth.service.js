@@ -10,6 +10,7 @@ import isValidPhoneNumber from "../../utils/phoneValidator.js";
 
 
 // 1. Signup
+const MIN_PASSWORD_LENGTH = 8;
 export const signup = async ({
   firstName,
   lastName,
@@ -18,6 +19,12 @@ export const signup = async ({
   email,
   phone
 }) => {
+  if (typeof password !== "string" || password.length < MIN_PASSWORD_LENGTH) {
+    throw new Error(
+      `Password must be at least ${MIN_PASSWORD_LENGTH} characters`,
+      { cause: 400 }
+    );
+  }
 
   if (
     phone !== undefined &&
@@ -97,6 +104,17 @@ export const login = async ({
   email,
   password
 }) => {
+
+  if (
+    typeof email !== "string" ||
+    !email.trim() ||
+    typeof password !== "string" ||
+    !password.trim()
+  ) {
+    throw new Error("Email and password are required", {
+      cause: 400
+    });
+  }
 
   const normalizedEmail = email.trim().toLowerCase();
 
