@@ -3,3 +3,6 @@
 Backend/src/config/.env.dev
 Frontend/.env
 .env
+
+# Runtime-uploaded listing images
+Backend/uploads/listings/*
