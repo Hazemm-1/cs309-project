@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
@@ -10,11 +9,7 @@ import "./profile.css";
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const PAGE_SIZE = 10;
 
-const ALLOWED_IMAGE_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-];
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 const initialPagination = {
   page: 1,
@@ -68,14 +63,11 @@ export default function Profile() {
 
   const [listings, setListings] = useState([]);
 
-  const [listingPagination, setListingPagination] = useState(
-    initialPagination
-  );
+  const [listingPagination, setListingPagination] = useState(initialPagination);
 
   const [loadingListings, setLoadingListings] = useState(true);
 
-  const [loadingMoreListings, setLoadingMoreListings] =
-    useState(false);
+  const [loadingMoreListings, setLoadingMoreListings] = useState(false);
 
   // ------------------------------------------
   // Loading States
@@ -114,10 +106,7 @@ export default function Profile() {
   // ==========================================
 
   useEffect(() => {
-    if (
-      searchParams.get("tab") === "listings" &&
-      user?.role === "student"
-    ) {
+    if (searchParams.get("tab") === "listings" && user?.role === "student") {
       setActiveTab("My Listings");
     } else {
       setActiveTab("Profile");
@@ -178,18 +167,14 @@ export default function Profile() {
           // Additional pages are appended without duplicates.
           setListings((current) => {
             const existingIds = new Set(
-              current.map((listing) => String(listing._id))
+              current.map((listing) => String(listing._id)),
             );
 
             const uniqueListings = newListings.filter(
-              (listing) =>
-                !existingIds.has(String(listing._id))
+              (listing) => !existingIds.has(String(listing._id)),
             );
 
-            return [
-              ...current,
-              ...uniqueListings,
-            ];
+            return [...current, ...uniqueListings];
           });
         }
 
@@ -198,17 +183,13 @@ export default function Profile() {
             page,
             limit: PAGE_SIZE,
             total: newListings.length,
-            totalPages: Math.ceil(
-              newListings.length / PAGE_SIZE
-            ),
+            totalPages: Math.ceil(newListings.length / PAGE_SIZE),
             hasNextPage: false,
             hasPrevPage: page > 1,
-          }
+          },
         );
       } catch (err) {
-        setError(
-          err.message || "Could not load your listings."
-        );
+        setError(err.message || "Could not load your listings.");
       } finally {
         if (append) {
           setLoadingMoreListings(false);
@@ -217,7 +198,7 @@ export default function Profile() {
         }
       }
     },
-    [user?.role]
+    [user?.role],
   );
 
   useEffect(() => {
@@ -253,16 +234,12 @@ export default function Profile() {
     setSuccess("");
 
     if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-      setError(
-        "Only JPG, PNG and WEBP images are allowed."
-      );
+      setError("Only JPG, PNG and WEBP images are allowed.");
       return;
     }
 
     if (file.size > MAX_IMAGE_SIZE) {
-      setError(
-        "Profile image must be 5 MB or smaller."
-      );
+      setError("Profile image must be 5 MB or smaller.");
       return;
     }
 
@@ -291,13 +268,9 @@ export default function Profile() {
       // AuthContext updates the user after successful API response.
       setProfileImageFile(null);
 
-      setSuccess(
-        "Profile picture updated successfully."
-      );
+      setSuccess("Profile picture updated successfully.");
     } catch (err) {
-      setError(
-        err.message || "Could not upload profile picture."
-      );
+      setError(err.message || "Could not upload profile picture.");
     } finally {
       setUploadingImage(false);
     }
@@ -326,13 +299,9 @@ export default function Profile() {
         bio: profileForm.bio.trim(),
       });
 
-      setSuccess(
-        "Your profile has been updated successfully."
-      );
+      setSuccess("Your profile has been updated successfully.");
     } catch (err) {
-      setError(
-        err.message || "Could not update profile."
-      );
+      setError(err.message || "Could not update profile.");
     } finally {
       setLoadingProfile(false);
     }
@@ -362,7 +331,7 @@ export default function Profile() {
 
   const handleDelete = async (listingId) => {
     const confirmed = window.confirm(
-      "Are you sure you want to permanently delete this listing? This cannot be undone."
+      "Are you sure you want to permanently delete this listing? This cannot be undone.",
     );
 
     if (!confirmed) return;
@@ -374,9 +343,7 @@ export default function Profile() {
       await api.listings.remove(listingId);
 
       setListings((current) =>
-        current.filter(
-          (listing) => listing._id !== listingId
-        )
+        current.filter((listing) => listing._id !== listingId),
       );
 
       setListingPagination((current) => ({
@@ -386,9 +353,7 @@ export default function Profile() {
 
       setSuccess("Listing permanently deleted.");
     } catch (err) {
-      setError(
-        err.message || "Could not delete listing."
-      );
+      setError(err.message || "Could not delete listing.");
     }
   };
 
@@ -396,19 +361,11 @@ export default function Profile() {
   // 11. User Information
   // ==========================================
 
-  const fullName = [
-    user?.firstName,
-    user?.lastName,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(" ");
 
-  const displayedImage =
-    imagePreview || user?.profileImage;
+  const displayedImage = imagePreview || user?.profileImage;
 
-  const avatarLetter = fullName
-    ? fullName.charAt(0).toUpperCase()
-    : "U";
+  const avatarLetter = fullName ? fullName.charAt(0).toUpperCase() : "U";
 
   // ==========================================
   // 12. Render Profile
@@ -416,29 +373,22 @@ export default function Profile() {
 
   return (
     <div className="up-dashboard">
-
       {/* ====================================== */}
       {/* Sidebar */}
       {/* ====================================== */}
 
       <aside className="up-sidebar">
-        <h2 className="up-logo">
-          UniTrade
-        </h2>
+        <h2 className="up-logo">UniTrade</h2>
 
         <nav>
           {[
             "Profile",
-            ...(user?.role === "student"
-              ? ["My Listings"]
-              : []),
+            ...(user?.role === "student" ? ["My Listings"] : []),
           ].map((tab) => (
             <button
               key={tab}
               type="button"
-              className={`up-nav-button ${
-                activeTab === tab ? "active" : ""
-              }`}
+              className={`up-nav-button ${activeTab === tab ? "active" : ""}`}
               onClick={() => {
                 setActiveTab(tab);
                 setError("");
@@ -456,7 +406,6 @@ export default function Profile() {
       {/* ====================================== */}
 
       <main className="up-main">
-
         <header className="up-header">
           <h1>{activeTab}</h1>
         </header>
@@ -464,19 +413,13 @@ export default function Profile() {
         {/* Messages */}
 
         {error && (
-          <div
-            className="alert alert-danger"
-            role="alert"
-          >
+          <div className="alert alert-danger" role="alert">
             {error}
           </div>
         )}
 
         {success && (
-          <div
-            className="alert alert-success"
-            role="status"
-          >
+          <div className="alert alert-success" role="status">
             {success}
           </div>
         )}
@@ -487,11 +430,9 @@ export default function Profile() {
 
         {activeTab === "Profile" && (
           <div className="up-profile-section">
-
             {/* Profile Card */}
 
             <section className="up-profile-card">
-
               {/* Profile Picture */}
 
               {displayedImage ? (
@@ -504,22 +445,14 @@ export default function Profile() {
                   }}
                 />
               ) : (
-                <div className="up-avatar">
-                  {avatarLetter}
-                </div>
+                <div className="up-avatar">{avatarLetter}</div>
               )}
 
-              <h2>
-                {fullName || "User"}
-              </h2>
+              <h2>{fullName || "User"}</h2>
 
-              <p>
-                {user?.university || "University not set"}
-              </p>
+              <p>{user?.university || "University not set"}</p>
 
-              <span className="up-role-label">
-                {user?.role || "student"}
-              </span>
+              <span className="up-role-label">{user?.role || "student"}</span>
 
               {/* Profile Image Upload */}
 
@@ -531,10 +464,7 @@ export default function Profile() {
                   gap: "10px",
                 }}
               >
-                <label
-                  htmlFor="profileImage"
-                  className="up-photo-select"
-                >
+                <label htmlFor="profileImage" className="up-photo-select">
                   Choose Profile Picture
                 </label>
 
@@ -565,9 +495,7 @@ export default function Profile() {
                       onClick={handleSaveImage}
                       disabled={uploadingImage}
                     >
-                      {uploadingImage
-                        ? "Uploading..."
-                        : "Save Picture"}
+                      {uploadingImage ? "Uploading..." : "Save Picture"}
                     </button>
 
                     <button
@@ -589,18 +517,12 @@ export default function Profile() {
             {/* Personal Information */}
 
             <section className="up-details-card">
-
-              <h2>
-                Personal Information
-              </h2>
+              <h2>Personal Information</h2>
 
               <form onSubmit={handleSaveProfile}>
-
                 <div className="up-profile-form-grid">
-
                   <label>
                     First name
-
                     <input
                       name="firstName"
                       minLength={2}
@@ -613,7 +535,6 @@ export default function Profile() {
 
                   <label>
                     Last name
-
                     <input
                       name="lastName"
                       minLength={2}
@@ -626,7 +547,6 @@ export default function Profile() {
 
                   <label>
                     Email
-
                     <input
                       name="email"
                       type="email"
@@ -638,7 +558,6 @@ export default function Profile() {
 
                   <label>
                     Phone
-
                     <input
                       name="phone"
                       type="tel"
@@ -651,7 +570,6 @@ export default function Profile() {
 
                   <label className="up-field-wide">
                     University
-
                     <input
                       name="university"
                       required
@@ -662,7 +580,6 @@ export default function Profile() {
 
                   <label className="up-field-wide">
                     About me
-
                     <textarea
                       name="bio"
                       maxLength={500}
@@ -671,7 +588,6 @@ export default function Profile() {
                       onChange={handleProfileChange}
                     />
                   </label>
-
                 </div>
 
                 <button
@@ -679,11 +595,8 @@ export default function Profile() {
                   className="btn btn-primary mt-3"
                   disabled={loadingProfile}
                 >
-                  {loadingProfile
-                    ? "Saving..."
-                    : "Save Profile"}
+                  {loadingProfile ? "Saving..." : "Save Profile"}
                 </button>
-
               </form>
             </section>
           </div>
@@ -693,178 +606,146 @@ export default function Profile() {
         {/* My Listings Tab */}
         {/* ====================================== */}
 
-        {user?.role === "student" &&
-          activeTab === "My Listings" && (
-            <section className="up-listings-section">
+        {user?.role === "student" && activeTab === "My Listings" && (
+          <section className="up-listings-section">
+            {/* Section Header */}
 
-              {/* Section Header */}
+            <div className="up-section-heading">
+              <div>
+                <h2>My Listings</h2>
 
-              <div className="up-section-heading">
+                <p>Active listings published from your account.</p>
 
-                <div>
-                  <h2>
-                    My Listings
-                  </h2>
-
-                  <p>
-                    Active listings published from your account.
-                  </p>
-
-                  <small className="text-muted">
-                    Showing {listings.length} of{" "}
-                    {listingPagination.total} listings
-                  </small>
-                </div>
-
-                <Link
-                  className="btn btn-primary"
-                  to="/create"
-                >
-                  + Create Listing
-                </Link>
-
+                <small className="text-muted">
+                  Showing {listings.length} of {listingPagination.total}{" "}
+                  listings
+                </small>
               </div>
 
-              {/* Loading First Page */}
+              <Link className="btn btn-primary" to="/create">
+                + Create Listing
+              </Link>
+            </div>
 
-              {loadingListings ? (
-                <div className="page-state">
-                  Loading your listings...
+            {/* Loading First Page */}
+
+            {loadingListings ? (
+              <div className="page-state">Loading your listings...</div>
+            ) : listings.length === 0 ? (
+              /* Empty State */
+
+              <div className="up-empty-state">
+                <h3>No active listings yet</h3>
+
+                <p>Your published items will appear here.</p>
+
+                <Link to="/create" className="btn btn-primary">
+                  Create your first listing
+                </Link>
+              </div>
+            ) : (
+              <>
+                {/* Listings Grid */}
+
+                <div className="up-products-grid">
+                  {listings.map((listing) => (
+                    <article className="up-product-card" key={listing._id}>
+                      {listing.images?.[0] && (
+                        <img
+                          className="up-listing-thumb"
+                          src={listing.images[0]}
+                          alt={listing.title}
+                          loading="lazy"
+                        />
+                      )}
+
+                      <h3>{listing.title}</h3>
+
+                      <p className="up-price">
+                        {Number(listing.price).toLocaleString()} EGP
+                      </p>
+
+                      <Link
+                        to={`/product/${listing._id}`}
+                        className="up-listing-description"
+                      >
+                        {listing.description
+                          ?.split(/\s+/)
+                          .slice(0, 10)
+                          .join(" ")}
+                        {listing.description?.trim().split(/\s+/).length > 10 &&
+                          "..."}
+                      </Link>
+
+                      <div className="up-listing-actions">
+                        <Link
+                          className="btn btn-sm btn-outline-primary"
+                          to={`/product/${listing._id}`}
+                        >
+                          View
+                        </Link>
+
+                        <Link
+                          className="btn btn-sm btn-outline-secondary"
+                          to={`/create/${listing._id}`}
+                        >
+                          Edit
+                        </Link>
+
+                        <button
+                          className="btn btn-sm btn-outline-danger"
+                          type="button"
+                          onClick={() => handleDelete(listing._id)}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </article>
+                  ))}
                 </div>
-              ) : listings.length === 0 ? (
 
-                /* Empty State */
+                {/* Load More */}
 
-                <div className="up-empty-state">
-
-                  <h3>
-                    No active listings yet
-                  </h3>
-
-                  <p>
-                    Your published items will appear here.
-                  </p>
-
-                  <Link
-                    to="/create"
-                    className="btn btn-primary"
+                {listingPagination.hasNextPage && (
+                  <div
+                    className="ut-load-more"
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      gap: "10px",
+                      margin: "30px 0",
+                    }}
                   >
-                    Create your first listing
-                  </Link>
-
-                </div>
-              ) : (
-
-                <>
-                  {/* Listings Grid */}
-
-                  <div className="up-products-grid">
-
-                    {listings.map((listing) => (
-                      <article
-                        className="up-product-card"
-                        key={listing._id}
-                      >
-
-                        {listing.images?.[0] && (
-                          <img
-                            className="up-listing-thumb"
-                            src={listing.images[0]}
-                            alt={listing.title}
-                            loading="lazy"
-                          />
-                        )}
-
-                        <h3>
-                          {listing.title}
-                        </h3>
-
-                        <p className="up-price">
-                          {Number(
-                            listing.price
-                          ).toLocaleString()} EGP
-                        </p>
-
-                        <p>
-                          {listing.description}
-                        </p>
-
-                        <div className="up-listing-actions">
-
-                          <Link
-                            className="btn btn-sm btn-outline-primary"
-                            to={`/product/${listing._id}`}
-                          >
-                            View
-                          </Link>
-
-                          <Link
-                            className="btn btn-sm btn-outline-secondary"
-                            to={`/create/${listing._id}`}
-                          >
-                            Edit
-                          </Link>
-
-                          <button
-                            className="btn btn-sm btn-outline-danger"
-                            type="button"
-                            onClick={() =>
-                              handleDelete(listing._id)
-                            }
-                          >
-                            Delete
-                          </button>
-
-                        </div>
-                      </article>
-                    ))}
-
-                  </div>
-
-                  {/* Load More */}
-
-                  {listingPagination.hasNextPage && (
-                    <div
-                      className="ut-load-more"
-                      style={{
-                        display: "flex",
-                        flexDirection: "column",
-                        alignItems: "center",
-                        gap: "10px",
-                        margin: "30px 0",
-                      }}
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={handleLoadMore}
+                      disabled={loadingMoreListings}
                     >
-                      <button
-                        type="button"
-                        className="btn btn-primary"
-                        onClick={handleLoadMore}
-                        disabled={loadingMoreListings}
-                      >
-                        {loadingMoreListings
-                          ? "Loading more..."
-                          : "Load More Listings"}
-                      </button>
+                      {loadingMoreListings
+                        ? "Loading more..."
+                        : "Load More Listings"}
+                    </button>
 
-                      <small className="text-muted">
-                        Showing {listings.length} of{" "}
-                        {listingPagination.total} listings
-                      </small>
-                    </div>
-                  )}
+                    <small className="text-muted">
+                      Showing {listings.length} of {listingPagination.total}{" "}
+                      listings
+                    </small>
+                  </div>
+                )}
 
-                  {/* All Listings Loaded */}
+                {/* All Listings Loaded */}
 
-                  {!listingPagination.hasNextPage && (
-                    <p className="text-muted text-center mt-4">
-                      You've reached the end of your listings.
-                    </p>
-                  )}
-                </>
-              )}
-
-            </section>
-          )}
-
+                {!listingPagination.hasNextPage && (
+                  <p className="text-muted text-center mt-4">
+                    You've reached the end of your listings.
+                  </p>
+                )}
+              </>
+            )}
+          </section>
+        )}
       </main>
     </div>
   );

@@ -266,6 +266,24 @@
   font-size: 28px;
   cursor: pointer;
 }
+.up-listing-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  line-height: 1.5;
+}
+
+.up-listing-description:hover {
+  color: #0d6efd;
+}
 
 /* RESPONSIVE */
 @media (max-width: 750px) {
