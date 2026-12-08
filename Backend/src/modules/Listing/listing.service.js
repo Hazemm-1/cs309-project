@@ -1,6 +1,77 @@
+import { unlink } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
 import * as dbService from "../../DB/db.service.js";
 import { ListingModel } from "../../DB/Models/Listing.model.js";
 import { CategoryModel } from "../../DB/Models/Category.model.js";
+import { CartItemModel } from "../../DB/Models/CartItem.model.js";
+import { ReviewModel } from "../../DB/Models/Review.model.js";
+import {
+  deleteCloudinaryImage,
+  getManagedListingImagePublicId,
+} from "../../utils/cloudinary.js";
+
+const listingImagesDirectory = fileURLToPath(
+  new URL("../../../uploads/listings/", import.meta.url)
+);
+
+const getUploadedImageFilename = (image) => {
+  try {
+    const pathname = decodeURIComponent(new URL(image).pathname);
+    const match = pathname.match(
+      /^\/uploads\/listings\/([a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}\.(?:jpg|png|webp))$/i
+    );
+
+    return match?.[1];
+  } catch {
+    return undefined;
+  }
+};
+
+const deleteUnusedUploadedImages = async (listing) => {
+  for (const image of listing.images) {
+    const cloudinaryAsset = getManagedListingImagePublicId(image);
+    if (cloudinaryAsset) {
+      if (
+        cloudinaryAsset.cloudName !==
+        process.env.CLOUDINARY_CLOUD_NAME?.trim()
+      ) {
+        throw new Error(
+          "Cloudinary account does not match the account that owns this listing image",
+        );
+      }
+
+      const imageIsStillUsed = await ListingModel.exists({
+        _id: { $ne: listing._id },
+        images: image,
+      });
+
+      if (!imageIsStillUsed) {
+        await deleteCloudinaryImage(cloudinaryAsset.publicId);
+      }
+
+      continue;
+    }
+
+    const filename = getUploadedImageFilename(image);
+    if (!filename) continue;
+
+    const escapedFilename = filename.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const imageIsStillUsed = await ListingModel.exists({
+      _id: { $ne: listing._id },
+      images: { $regex: `${escapedFilename}(?:[?#].*)?$` },
+    });
+
+    if (imageIsStillUsed) continue;
+
+    try {
+      await unlink(path.join(listingImagesDirectory, filename));
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+  }
+};
 
 const validateImages = (images) => {
   if (
@@ -367,15 +438,14 @@ export const updateListing = async ({
 };
 
 
-// 5. Delete Listing (Soft Delete)
+// 5. Permanently Delete Listing
 export const deleteListing = async ({ listingId, userId }) => {
 
   const listing = await dbService.findOne({
     model: ListingModel,
     filter: {
       _id: listingId,
-      sellerId: userId,
-      status: "active"
+      sellerId: userId
     }
   });
 
@@ -385,13 +455,27 @@ export const deleteListing = async ({ listingId, userId }) => {
     });
   }
 
-  const deletedListing = await dbService.findByIdAndUpdate({
-    model: ListingModel,
-    id: listingId,
-    data: {
-      status: "archived"
-    }
+  await dbService.deleteMany({
+    model: CartItemModel,
+    filter: { listingId }
   });
+  await dbService.deleteMany({
+    model: ReviewModel,
+    filter: { listingId }
+  });
+
+  const deletedListing = await ListingModel.findOneAndDelete({
+    _id: listingId,
+    sellerId: userId
+  });
+
+  if (!deletedListing) {
+    throw new Error("Listing not found or you are not the owner", {
+      cause: 404
+    });
+  }
+
+  await deleteUnusedUploadedImages(deletedListing);
 
   return deletedListing;
 };

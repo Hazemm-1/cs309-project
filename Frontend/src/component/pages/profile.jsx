@@ -357,12 +357,12 @@ export default function Profile() {
   };
 
   // ==========================================
-  // 10. Archive Listing
+  // 10. Delete Listing
   // ==========================================
 
-  const handleArchive = async (listingId) => {
+  const handleDelete = async (listingId) => {
     const confirmed = window.confirm(
-      "Are you sure you want to archive this listing?"
+      "Are you sure you want to permanently delete this listing? This cannot be undone."
     );
 
     if (!confirmed) return;
@@ -384,10 +384,10 @@ export default function Profile() {
         total: Math.max(0, current.total - 1),
       }));
 
-      setSuccess("Listing archived successfully.");
+      setSuccess("Listing permanently deleted.");
     } catch (err) {
       setError(
-        err.message || "Could not archive listing."
+        err.message || "Could not delete listing."
       );
     }
   };
@@ -809,10 +809,10 @@ export default function Profile() {
                             className="btn btn-sm btn-outline-danger"
                             type="button"
                             onClick={() =>
-                              handleArchive(listing._id)
+                              handleDelete(listing._id)
                             }
                           >
-                            Archive
+                            Delete
                           </button>
 
                         </div>

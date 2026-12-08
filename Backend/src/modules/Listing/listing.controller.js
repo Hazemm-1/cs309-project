@@ -1,5 +1,9 @@
 import { asyncHandler, succsesfulResopnse } from "../../utils/respons.js";
 import * as listingService from "./listing.service.js";
+import {
+  deleteCloudinaryImage,
+  uploadListingImage,
+} from "../../utils/cloudinary.js";
 
 export const uploadListingImages = asyncHandler(
   async (req, res) => {
@@ -9,16 +13,35 @@ export const uploadListingImages = asyncHandler(
       });
     }
 
-    const baseUrl = (
-      process.env.PUBLIC_BASE_URL ||
-      `${req.protocol}://${req.get("host")}`
-    ).replace(/\/+$/, "");
+    const uploadedImages = [];
 
-    const images = req.files.map((file) => {
-      return `${baseUrl}/uploads/listings/${encodeURIComponent(
-        file.filename
-      )}`;
-    });
+    try {
+      for (const file of req.files) {
+        uploadedImages.push(await uploadListingImage(file.buffer));
+      }
+    } catch (error) {
+      const cleanupErrors = [];
+
+      for (const image of uploadedImages) {
+        try {
+          await deleteCloudinaryImage(image.publicId);
+        } catch (cleanupError) {
+          cleanupErrors.push(cleanupError);
+        }
+      }
+
+      if (cleanupErrors.length) {
+        throw new AggregateError(
+          [error, ...cleanupErrors],
+          "Image upload failed and some uploaded Cloudinary images could not be cleaned up",
+          { cause: error },
+        );
+      }
+
+      throw error;
+    }
+
+    const images = uploadedImages.map((image) => image.secureUrl);
 
     return succsesfulResopnse(
       "Images uploaded successfully",
@@ -170,7 +193,7 @@ export const deleteListing = asyncHandler(async (req, res, next) => {
   });
 
   return succsesfulResopnse(
-    "Listing archived successfully",
+    "Listing permanently deleted successfully",
     { listing },
     res,
     200

@@ -2,7 +2,6 @@
 import multer from "multer";
 import path from "node:path";
 import fs from "node:fs";
-import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 // Backend root directory
@@ -33,28 +32,9 @@ const allowedMimeTypes = {
   "image/webp": [".webp"],
 };
 
-const storedExtensions = {
-  "image/jpeg": ".jpg",
-  "image/png": ".png",
-  "image/webp": ".webp",
-};
-
-// Multer Storage
-const storage = multer.diskStorage({
-  destination: (_req, _file, callback) => {
-    callback(null, listingImagesDirectory);
-  },
-
-  filename: (_req, file, callback) => {
-    const extension = storedExtensions[file.mimetype];
-
-    callback(null, `${randomUUID()}${extension}`);
-  },
-});
-
 // Multer Configuration
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
 
   limits: {
     fileSize: 5 * 1024 * 1024,
