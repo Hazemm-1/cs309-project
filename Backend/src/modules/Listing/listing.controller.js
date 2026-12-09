@@ -110,11 +110,14 @@ export const getAllListings = asyncHandler(async (req, res, next) => {
     limit,
     sort,
 
-    // Never accept an arbitrary sellerId from the client.
+    
     // "mine" uses the authenticated user's ID.
     sellerId: mine === "true"
       ? req.user._id
-      : undefined
+      : undefined,
+
+    
+    excludeSeeded: mine === "true"
   });
 
   return succsesfulResopnse(

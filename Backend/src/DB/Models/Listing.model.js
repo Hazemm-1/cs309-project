@@ -78,7 +78,11 @@ const listingSchema = new mongoose.Schema({
       message: "{VALUE} is not supported"
     },
     default: listingStatus.active
-  }
+  },
+  isSeeded: {
+  type: Boolean,
+  default: false,
+}
 
 }, {
   timestamps: true,

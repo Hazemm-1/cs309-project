@@ -4,7 +4,7 @@ import mongoose from "mongoose";
 export const CheckDBConnection = async () => {
   const uri = process.env.CONNECTION_URL;
   const result = await mongoose.connect(uri, {
-    serverSelectionTimeoutMS: 3000,
+    serverSelectionTimeoutMS: 60000,
   });
 
   console.log("DB connected");

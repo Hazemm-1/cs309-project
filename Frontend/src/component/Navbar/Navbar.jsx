@@ -9,6 +9,7 @@ import {
 } from "react-router";
 
 import { useAuth } from "../../context/AuthContext";
+import Home from './../pages/Home';
 
 export default function Navbar({ cartCount = 0 }) {
   const navigate = useNavigate();
@@ -74,6 +75,9 @@ export default function Navbar({ cartCount = 0 }) {
       {/* Navigation Links */}
       <div className="ut-links">
 
+        <NavLink to="/home">
+          Home
+        </NavLink>
         <NavLink to="/browse">
           Browse
         </NavLink>
@@ -88,9 +92,6 @@ export default function Navbar({ cartCount = 0 }) {
               Sell an item
             </NavLink>
 
-            <NavLink to="/profile">
-              Profile
-            </NavLink>
           </>
         )}
 

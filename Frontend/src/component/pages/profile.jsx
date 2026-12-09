@@ -646,9 +646,12 @@ export default function Profile() {
             ) : (
               <>
                 {/* Listings Grid */}
+                
 
                 <div className="up-products-grid">
                   {listings.map((listing) => (
+                    <Link
+                        to={`/product/${listing._id}`}>
                     <article className="up-product-card" key={listing._id}>
                       {listing.images?.[0] && (
                         <img
@@ -659,24 +662,25 @@ export default function Profile() {
                         />
                       )}
 
-                      <h3>{listing.title}</h3>
+                      <h4>{listing.title.split(/\s+/)
+                          .slice(0, 2)
+                          .join(" ")}</h4>
 
                       <p className="up-price">
                         {Number(listing.price).toLocaleString()} EGP
                       </p>
 
-                      <Link
-                        to={`/product/${listing._id}`}
-                        className="up-listing-description"
-                      >
+                      
+                       <div className="up-listing-description">
+                      
                         {listing.description
                           ?.split(/\s+/)
                           .slice(0, 10)
                           .join(" ")}
                         {listing.description?.trim().split(/\s+/).length > 10 &&
                           "..."}
-                      </Link>
-
+                      
+</div>
                       <div className="up-listing-actions">
                         <Link
                           className="btn btn-sm btn-outline-primary"
@@ -701,8 +705,10 @@ export default function Profile() {
                         </button>
                       </div>
                     </article>
+                    </Link>
                   ))}
                 </div>
+                
 
                 {/* Load More */}
 

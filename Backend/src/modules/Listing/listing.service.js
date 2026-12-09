@@ -160,8 +160,10 @@ export const getAllListings = async ({
   page = 1,
   limit = 10,
   sort = "newest",
-  sellerId
+  sellerId,
+  excludeSeeded
 } = {}) => {
+   
 
   // ==========================================
   // Pagination Validation
@@ -213,6 +215,9 @@ export const getAllListings = async ({
   const filter = {
     status: "active"
   };
+   if (excludeSeeded) {
+    filter.isSeeded = { $ne: true };
+  }
 
   if (categoryId) {
     filter.categoryId = categoryId;

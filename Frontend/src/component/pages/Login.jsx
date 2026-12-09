@@ -20,7 +20,7 @@ export default function Login() {
     setSubmitting(true);
     try {
       await login({ email: form.email.trim(), password: form.password });
-      navigate(location.state?.from?.pathname || "/browse", { replace: true });
+      navigate(location.state?.from?.pathname || "/home", { replace: true });
     } catch (err) {
       setError(err.message || "Unable to sign in. Please try again.");
     } finally {

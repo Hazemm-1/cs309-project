@@ -35,7 +35,7 @@ export default function Register() {
         email: form.email.trim().toLowerCase(),
         phone: form.phone.trim() || undefined,
       });
-      navigate("/browse", { replace: true });
+      navigate("/home", { replace: true });
     } catch (err) {
       setError(err.message || "Unable to create your account. Please try again.");
     } finally {
