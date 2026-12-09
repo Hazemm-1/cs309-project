@@ -35,6 +35,7 @@ export const bootstrap = async () => {
     cors({
       origin: [
         "https://cs309-project-gilt.vercel.app",
+        "https://cs309-project-u93rgk8t5-hazem-19ff.vercel.app",
         "http://localhost:5173",
         "http://127.0.0.1:5173",
       ],
