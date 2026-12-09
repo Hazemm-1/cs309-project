@@ -31,7 +31,14 @@ export const bootstrap = async () => {
   // Middlewares
   // ==========================================
 
-  app.use(cors());
+  app.use(
+    cors({
+      origin: [
+        "https://cs309-project-gilt.vercel.app",
+        "http://localhost:5173",
+      ],
+    })
+  );
   app.use(express.json());
 
   // ==========================================
